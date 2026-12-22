@@ -42,6 +42,8 @@
     .kopieer { flex: none; padding: 8px 10px; font-size: .85rem; border: 1px solid #c9c4cc; background: #fff; border-radius: 6px; cursor: pointer; }
     .mededeling { font-family: ui-monospace, Consolas, monospace; }
     #deadline { white-space: nowrap; }
+    .foto { margin: 0 0 16px; text-align: center; }
+    .foto img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; margin: 0 auto; }
     /* Op een gsm kan je de QR niet met dezelfde gsm scannen: gegevens eerst. */
     @media (max-width: 600px) { .qr { order: 2; } }
   </style>
@@ -61,6 +63,8 @@
   </div>
 
   <form id="bestelForm" class="kaart" hidden novalidate>
+    <figure class="foto"><img src="zakje.jpg" width="881" height="900" alt="Wit Kinder-tasje gevuld met Kinder- en Nutella-producten" onerror="this.parentNode.hidden = true">
+      <figcaption class="klein">Foto ter illustratie</figcaption></figure>
     <p style="margin-top:0">Een zak met 12 Kinder- en Nutella-producten voor <strong id="prijs"></strong> per zak.
       Bestel hieronder en betaal via overschrijving. Bestellen kan tot en met <strong id="deadline"></strong>.</p>
 
