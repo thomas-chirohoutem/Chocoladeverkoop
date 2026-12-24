@@ -17,7 +17,8 @@
     .kaart { background: #fff; border: 1px solid var(--lijn); border-radius: 12px; padding: 20px; }
     label { display: block; font-weight: 600; margin: 16px 0 6px; }
     input[type=text], input[type=email] { width: 100%; padding: 12px; font-size: 1rem; border: 1px solid #c9c4cc; border-radius: 8px; }
-    input:focus, button:focus-visible { outline: 3px solid #f2b8c6; outline-offset: 1px; }
+    select { width: 100%; padding: 12px; font: inherit; font-size: 1rem; color: inherit; background: #fff; border: 1px solid #c9c4cc; border-radius: 8px; }
+    input:focus, select:focus, button:focus-visible { outline: 3px solid #f2b8c6; outline-offset: 1px; }
     .stepper { display: flex; align-items: center; gap: 8px; }
     .stepper button { width: 44px; height: 44px; font-size: 1.4rem; border: 1px solid #c9c4cc; background: #fff; border-radius: 8px; cursor: pointer; }
     .stepper input { width: 80px; height: 44px; text-align: center; font-size: 1.1rem; border: 1px solid #c9c4cc; border-radius: 8px; }
@@ -80,6 +81,11 @@
       <button type="button" id="min" aria-label="Eén zakje minder">−</button>
       <input id="aantal" name="qty" type="number" inputmode="numeric" min="1" value="1" required>
       <button type="button" id="plus" aria-label="Eén zakje meer">+</button>
+    </div>
+
+    <div id="aspiVeld" hidden>
+      <label for="aspi">Via welke aspi bestel je?</label>
+      <select id="aspi" name="aspi" autocomplete="off" required></select>
     </div>
 
     <div class="totaal"><span>Totaal</span><strong id="totaal"></strong></div>
@@ -179,6 +185,24 @@
     return c.pickupAddress + (c.pickupMoment ? ' (' + c.pickupMoment + ')' : '');
   }
 
+  // Eerste keuze na "Maak een keuze". Geen naam uit de lijst: het script noteert dan geen aspi.
+  var GEEN_ASPI = '-';
+
+  function vulAspis(namen) {
+    var optie = function (waarde, tekst) {
+      var o = document.createElement('option');
+      o.value = waarde; o.textContent = tekst;
+      $('aspi').appendChild(o);
+      return o;
+    };
+    $('aspi').innerHTML = '';
+    var leeg = optie('', 'Maak een keuze…');
+    leeg.disabled = true; leeg.selected = true;
+    optie(GEEN_ASPI, 'Niemand / weet ik niet');
+    namen.forEach(function (n) { optie(n, n); });
+    $('aspiVeld').hidden = !namen.length;
+  }
+
   function laadConfig(c) {
     cfg = c;
     if (!c.open) { toon('gesloten'); return; }
@@ -186,6 +210,7 @@
     $('deadline').textContent = c.deadlineText;
     $('aantal').max = c.max;
     document.querySelectorAll('.afhaal').forEach(function (el) { el.textContent = afhaalTekst(c); });
+    vulAspis(c.aspis || []);
     updateTotaal();
     toon('bestelForm');
   }
@@ -269,9 +294,11 @@
     if (naam.length < 2) return fout('Vul je naam in.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fout('Vul een geldig e-mailadres in.');
     if (!(n >= 1 && n <= cfg.max)) return fout('Kies een aantal tussen 1 en ' + cfg.max + ' zakjes.');
+    var aspi = $('aspi').value;
+    if (!$('aspiVeld').hidden && !aspi) return fout('Kies via welke aspi je bestelt, of "Niemand / weet ik niet".');
     $('bestelKnop').disabled = true;
     $('bestelKnop').textContent = 'Bezig…';
-    api.submitOrder({ name: naam, email: email, qty: n, website: e.target.website.value },
+    api.submitOrder({ name: naam, email: email, qty: n, aspi: aspi === GEEN_ASPI ? '' : aspi, website: e.target.website.value },
       function (r) { if (r && r.ok) toonBestelling(r); else fout((r && r.error) || 'Er ging iets mis. Probeer opnieuw.'); },
       function () { fout('Er ging iets mis. Controleer eerst je mailbox: kreeg je al een bevestiging, bestel dan niet opnieuw. Anders: probeer opnieuw of contacteer de leiding.'); });
   });
