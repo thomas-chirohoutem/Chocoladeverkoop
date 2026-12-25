@@ -300,7 +300,7 @@
     $('bestelKnop').textContent = 'Bezig…';
     api.submitOrder({ name: naam, email: email, qty: n, aspi: aspi === GEEN_ASPI ? '' : aspi, website: e.target.website.value },
       function (r) { if (r && r.ok) toonBestelling(r); else fout((r && r.error) || 'Er ging iets mis. Probeer opnieuw.'); },
-      function () { fout('Er ging iets mis. Controleer eerst je mailbox: kreeg je al een bevestiging, bestel dan niet opnieuw. Anders: probeer opnieuw of contacteer de leiding.'); });
+      function () { fout('Er ging iets mis. Herlaad de pagina en probeer opnieuw.'); });
   });
 
   api.getConfig(laadConfig,
